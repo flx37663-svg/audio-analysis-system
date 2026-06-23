@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Environments
+.env
+.venv
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Audio data
+audio_data/
+
+# Outputs
+*.csv
+*.png
+*.log
+
+# Database
+*.db
+*.db-wal
+*.db-shm
+
+# OS
+.DS_Store
+Thumbs.db
+
+# opencode config (contains API keys)
+opencode.json
+
+# ASR training datasets (large, not included in repo)
+model/data/
+model/data_zh_only/
+
+# Detection CSV datasets
+model/harmful_detection/data/
+
+# Model training backups
+backups/
+
+# Logs
+logs/
+
+# Feature cache
+.feat_cache/
+
+# Lint cache
+.ruff_cache/
+
+# ML model artifacts (user-trained)
+*.npz
+*.pkl
+!model/harmful_detection/detector_model/*.npz
+!model/harmful_detection/detector_model/*.pkl

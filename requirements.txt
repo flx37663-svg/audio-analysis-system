@@ -1,0 +1,62 @@
+# ============================================================
+# 音频数据全流程处理系统 - Python 依赖
+#   安装:  pip install -r requirements.txt
+#   Python >= 3.9 (推荐 3.10)
+# ============================================================
+
+# --- 数值计算 & 深度学习 (核心, 全流程必需) ---
+numpy>=1.24.0          # 张量运算 / FFT / np.savez 模型存取
+torch>=2.1.0           # 手写 NN 与 CTC 的底层矩阵运算 (GPU 加速)
+scipy>=1.10.0          # FFT / 加窗 / 重采样 / 频谱图
+
+# --- 音频 I/O (全流程必需) ---
+soundfile>=0.12.0      # WAV/FLAC/OGG 读取; 读取失败时由 ffmpeg 兜底
+
+# --- Web 界面 (Gradio, --app 必需) ---
+gradio>=4.0.0          # 4 个 Tab 的交互式 UI
+
+# --- 可视化 (Web UI + EDA 报告) ---
+matplotlib>=3.7.0      # pyplot 绘图 (Agg 后端)
+
+# --- 爬虫 HTTP (爬虫采集必需) ---
+requests>=2.31.0       # 5 平台爬虫的统一请求层
+
+# --- 爬虫: A 站视频下载 ---
+yt-dlp>=2023.0.0       # AcFun 视频流下载转 MP3 (B 站用 ffmpeg)
+
+# --- EDA 可视化分析 (--eda 必需) ---
+pandas>=2.0.0          # 从 SQLite 读 DataFrame
+seaborn>=0.12.0        # 直方图 / 箱线图 / 热力图
+librosa>=0.10.0        # Mel 频谱可视化
+
+# --- 不良内容检测: HuggingFace 数据集 (可选) ---
+# 缺失时自动回退到 detector.py 内置 ~500 条硬编码样本
+datasets>=2.14.0       # zjunlp/ChineseHarm-bench / jigsaw_toxicity_pred / ToxiCN
+
+# ============================================================
+# 可选依赖 (按需安装, 缺失不影响核心流程)
+# ============================================================
+
+# --- 人声/伴奏分离 (歌曲歌词识别, --vocals 选项) ---
+# 体积较大, 会额外拉取 torchaudio; 仅做普通语音识别时无需安装
+# 安装:  pip install demucs
+
+# --- 多语前端: 语种识别 + VAD 分段 (多语言音频识别必需) ---
+# CtcASR(use_lid=True) 用 whisper-tiny 做语种识别(LID), silero-vad 做 VAD 分段。
+# silero-vad 走 torch.hub 自动下载, 无需 pip。
+openai-whisper>=20231117   # 多语LID(whisper-tiny transcribe 检测语种)
+
+# --- RAPIDS GPU 加速 (CUDA DataFrame / GPU 数组) ---
+# 仅 NVIDIA GPU + CUDA; 必须用 conda 安装, 不可用 pip
+# conda install -c rapidsai -c conda-forge cudf cupy rmm python=3.10
+# (cudf / cupy / rmm: 可选, 代码内均以 try/except 探测, 缺失自动回退 CPU)
+
+# ============================================================
+# 系统依赖 (非 Python 包, 用系统包管理器安装)
+# ------------------------------------------------------------
+# FFmpeg (B站音频解码 / soundfile 兜底):
+#   apt install ffmpeg          # Ubuntu/Debian
+#   brew install ffmpeg         # macOS
+# aria2c (数据集下载脚本的多连接加速, 可选):
+#   apt install aria2           # Ubuntu/Debian
+# ============================================================
