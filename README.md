@@ -35,14 +35,14 @@
 | 模块 | 能力 |
 |------|------|
 | **多平台爬虫** | 网易云音乐、酷狗、QQ 音乐、B 站、A 站，5 平台并行采集，每平台目标 12500 条 |
-| **断点续爬** | 基于 SQLite `crawler_state` 表记录进度，中断后自动恢复到上次的 (关键词, 页码) |
+| **断点续爬** | 基于 `_state.json` 文件记录进度 (`{keyword, page, done}`)，中断后自动恢复到上次的 (关键词, 页码) |
 | **CTC 端到端 ASR** | CRNN + BatchNorm + 3层双向 LSTM(512) + SpecAugment + Beam Search + n-gram LM 重打分 |
 | **BPE 子词分词** | SentencePiece BPE (vocab=8000, character_coverage=1.0)，中文全字符覆盖 |
 | **迁移 / 续训** | 小数据训练 → `--init_from` 加载权重用大数据继续训练；`--resume` 断点续训 |
 | **不良内容检测** | Transformer / FFN 文本分类 + 关键词规则回退 + 音频异常评分 |
 | **手写神经网络框架** | Dense / BatchNorm / Dropout / 各类激活 — 手写 forward/backward；Conv1D / LSTM 基于 PyTorch autograd 封装 |
 | **GPU 加速** | CUDA + RAPIDS cuDF / cuPy 可选；代码内自动探测，缺失则回退 CPU |
-| **Gradio Web UI** | 5 个 Tab：语音转写、不良内容检测、模型训练、音频爬虫、批量检测 |
+| **Gradio Web UI** | 3 个 Tab：音频爬虫、语音转写、不良内容检测 |
 | **详细 Bugfix 文档** | `docs/bugfixes/` 下 6 份修复记录，涵盖 BN 状态保存、梯度验证、Adam 双重缩放等关键调优经验 |
 
 ---
@@ -328,7 +328,7 @@ python pipeline.py --all
 
 - **请求层**：`requests.Session`，统一 UA / 超时 / 重试 / 代理 (`config.PROXY`)
 - **下载与去重**：基于 `item_id` 去重，避免重复下载
-- **断点续爬**：进度写入 SQLite `crawler_state(platform, keyword, page, done)`，重启后自动恢复
+- **断点续爬**：进度写入平台目录下 `_state.json` 文件 (`{keyword, page, done}`)，重启后自动恢复
 - **时长过滤**：丢弃 `MIN_DURATION` ~ `MAX_DURATION` 之外的音频
 - **元数据入库**：`metadata(id, platform, title, duration, filepath, url, keyword)`
 
@@ -548,11 +548,11 @@ python pipeline.py --app        # 或: python app.py
 
 | Tab | 功能 |
 |-----|------|
+| **音频爬虫** | 多平台搜索条件配置 → 启动后台爬虫采集，实时日志刷新；含「音频管理」子界面（列表/删除/EDA 图） |
 | **语音转写** | 上传音频 → CTC 转写 (Beam Search)；可勾选「伴奏消除」(demucs) 处理歌曲 |
 | **不良内容检测** | 上传音频 → ASR 转录 → 5 类分类 + 分数图；含「纯文本快速检测」 |
-| **模型训练** | NN 训练曲线 (损失 / 准确率)，可调轮数；支持 FFN / Transformer 两种架构 |
-| **音频爬虫** | 多平台搜索条件配置 → 启动后台爬虫采集，实时日志刷新 |
-| **批量检测** | 输入音频文件夹 → 批量检测 + 明细表 + 统计图 |
+
+> 批量转写/检测通过推理 CLI 完成（`--transcribe 目录` / `--detect 目录`），Web 不单独设 Tab。
 
 界面顶部显示当前运算设备、CUDA / PyTorch / RAPIDS 状态。
 

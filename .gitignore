@@ -22,6 +22,9 @@ audio_data/
 *.png
 *.log
 
+# Documentation figures (Markdown docs reference these)
+!conclusion/**/*.png
+
 # Database
 *.db
 *.db-wal

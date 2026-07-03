@@ -7,8 +7,8 @@ logger = logging.getLogger("KugouCrawler")
 
 
 class KugouCrawler(BaseCrawler):
-    def __init__(self, save_dir, target_count, min_dur=None, max_dur=None):
-        super().__init__("kugou", save_dir, target_count, min_dur, max_dur)
+    def __init__(self, save_dir, target_count, min_dur=None, max_dur=None, cookie=None):
+        super().__init__("kugou", save_dir, target_count, min_dur, max_dur, cookie=cookie)
         self.session.headers.update({
             'Referer': 'https://www.kugou.com/',
         })

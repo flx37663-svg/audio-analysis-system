@@ -4,7 +4,6 @@
 该子词序列与 CTC 训练的 target 完全一致(都用同一个 ctc_bpe.model 分词),
 保证 kenlm 打分的 token 级别和解码输出对齐。
 
-只读取数据, 不碰 GPU / phase2 的模型文件。
 """
 import os
 import sys
